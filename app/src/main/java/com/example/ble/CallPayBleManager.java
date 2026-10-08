@@ -101,47 +101,11 @@ public class CallPayBleManager {
     }
 
     @SuppressLint("MissingPermission")
-    public synchronized void closeGatt() {
-        if (mBluetoothGatt != null) {
-            try {
-                mBluetoothGatt.disconnect();
-                mBluetoothGatt.close();
-            } catch (Exception ignored) {}
-            mBluetoothGatt = null;
-        }
-        mServicesDiscovered = false;
-        mTargetCharacteristic = null;
-    }
-
-    private void notifyFailure(String error) {
-        stopScan();
-        closeGatt();
-        if (mCallback != null) {
-            BleTransferCallback cb = mCallback;
-            mCallback = null;
-            mHandler.post(() -> cb.onTransferFailed(error));
-        }
-    }
-
-    private void notifySuccess(String txId) {
-        stopScan();
-        closeGatt();
-        if (mCallback != null) {
-            BleTransferCallback cb = mCallback;
-            mCallback = null;
-            mHandler.post(() -> {
-                cb.onProgress(100, "Token confirmed by Merchant Terminal!");
-                cb.onTransferSuccess(txId);
-            });
-        }
-    }
-
-    @SuppressLint("MissingPermission")
     private void startScanForMerchant() {
         try {
             mScanner = mBluetoothAdapter.getBluetoothLeScanner();
             if (mScanner == null) {
-                notifyFailure("BLE Scanner not available on this device.");
+                if (mCallback != null) mCallback.onTransferFailed("BLE Scanner not available on this device.");
                 return;
             }
 
@@ -153,22 +117,27 @@ public class CallPayBleManager {
             // Use null filter list to bypass OEM hardware 128-bit filter drop bugs
             mScanner.startScan(null, settings, mScanCallback);
 
-            // Timeout scan after 10 seconds
-            mHandler.postDelayed(() -> {
-                if (mIsScanning) {
-                    stopScan();
-                    notifyFailure("Merchant terminal not found via BLE in range. Ensure Merchant POS is active.");
+            // Timeout scan after 12 seconds
+            mHandler.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    if (mIsScanning) {
+                        stopScan();
+                        if (mCallback != null) {
+                            mCallback.onTransferFailed("Merchant terminal not found via BLE in range. Ensure Merchant POS is active.");
+                        }
+                    }
                 }
-            }, 10000);
+            }, 12000);
 
         } catch (Exception e) {
             Log.e(TAG, "Error starting BLE scan", e);
-            notifyFailure("Scan error: " + e.getMessage());
+            if (mCallback != null) mCallback.onTransferFailed("Scan error: " + e.getMessage());
         }
     }
 
     @SuppressLint("MissingPermission")
-    public void stopScan() {
+    private void stopScan() {
         if (mIsScanning && mScanner != null) {
             try {
                 mScanner.stopScan(mScanCallback);
@@ -225,7 +194,9 @@ public class CallPayBleManager {
         public void onScanFailed(int errorCode) {
             super.onScanFailed(errorCode);
             mIsScanning = false;
-            notifyFailure("BLE Scan failed with error code: " + errorCode);
+            if (mCallback != null) {
+                mCallback.onTransferFailed("BLE Scan failed with error code: " + errorCode);
+            }
         }
     };
 
@@ -236,7 +207,6 @@ public class CallPayBleManager {
 
     @SuppressLint("MissingPermission")
     private void connectToDevice(BluetoothDevice device) {
-        closeGatt(); // Release any previous connection first
         mServicesDiscovered = false;
         mBluetoothGatt = device.connectGatt(mContext, false, mGattCallback, BluetoothDevice.TRANSPORT_LE);
     }
@@ -263,7 +233,9 @@ public class CallPayBleManager {
 
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                 Log.d(TAG, "Disconnected from Merchant GATT Server.");
-                closeGatt();
+                try {
+                    gatt.close();
+                } catch (Exception ignored) {}
             }
         }
 
@@ -298,7 +270,9 @@ public class CallPayBleManager {
                     }
                 }
             }
-            notifyFailure("Failed to discover CallPay payment characteristic on terminal.");
+            if (mCallback != null) {
+                mHandler.post(() -> mCallback.onTransferFailed("Failed to discover CallPay payment characteristic on terminal."));
+            }
         }
 
         @Override
@@ -307,20 +281,26 @@ public class CallPayBleManager {
             if (status == BluetoothGatt.GATT_SUCCESS) {
                 mCurrentChunkIndex++;
                 if (mCurrentChunkIndex < mPendingChunks.size()) {
-                    // Send next chunk
-                    int progress = 80 + (int) ((mCurrentChunkIndex / (float) mPendingChunks.size()) * 18);
-                    if (mCallback != null) {
-                        mHandler.post(() -> mCallback.onProgress(progress, "Transmitting token chunk " + (mCurrentChunkIndex + 1) + "/" + mPendingChunks.size()));
-                    }
+                    // Send next chunk with a small delay for reliability
                     byte[] nextChunk = mPendingChunks.get(mCurrentChunkIndex);
                     characteristic.setValue(nextChunk);
-                    gatt.writeCharacteristic(characteristic);
+                    mHandler.postDelayed(() -> gatt.writeCharacteristic(characteristic), 50);
                 } else {
                     Log.d(TAG, "All token chunks written successfully!");
-                    notifySuccess(mTransactionId);
+                    if (mCallback != null) {
+                        mHandler.post(() -> {
+                            mCallback.onProgress(100, "Token confirmed by Merchant Terminal!");
+                            mCallback.onTransferSuccess(mTransactionId);
+                        });
+                    }
+                    try {
+                        gatt.disconnect();
+                    } catch (Exception ignored) {}
                 }
             } else {
-                notifyFailure("GATT Characteristic write failed with status: " + status);
+                if (mCallback != null) {
+                    mHandler.post(() -> mCallback.onTransferFailed("GATT Characteristic write failed with status: " + status));
+                }
             }
         }
     };
@@ -340,7 +320,7 @@ public class CallPayBleManager {
         if (!mPendingChunks.isEmpty()) {
             byte[] firstChunk = mPendingChunks.get(0);
             characteristic.setValue(firstChunk);
-            characteristic.setWriteType(BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT);
+            characteristic.setWriteType(BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE);
             gatt.writeCharacteristic(characteristic);
         }
     }

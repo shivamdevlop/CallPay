@@ -481,6 +481,14 @@ public class ScannerActivity extends AppCompatActivity implements QrCodeAnalyzer
                                                 runOnUiThread(() -> {
                                                     if (isFinished[0]) return;
                                                     isFinished[0] = true;
+                                                    
+                                                    // FIX: Update status to SUCCESS in DB
+                                                    AppDatabase.databaseWriteExecutor.execute(() -> {
+                                                        AppDatabase.getInstance(getApplicationContext())
+                                                                .transactionDao()
+                                                                .updateSyncStatus(transactionId, TransactionEntity.STATUS_SYNC_SUCCESS, System.currentTimeMillis());
+                                                    });
+
                                                     tvTransferStatus.setText("Payment Beamed & Confirmed by Merchant Terminal!");
                                                     Toast.makeText(ScannerActivity.this, "Payment Delivered to Merchant: ₹" + amount, Toast.LENGTH_LONG).show();
                                                     new Handler(Looper.getMainLooper()).postDelayed(() -> {
@@ -529,6 +537,14 @@ public class ScannerActivity extends AppCompatActivity implements QrCodeAnalyzer
                                             runOnUiThread(() -> {
                                                 if (isFinished[0]) return;
                                                 isFinished[0] = true;
+
+                                                // FIX: Update status to SUCCESS in DB
+                                                AppDatabase.databaseWriteExecutor.execute(() -> {
+                                                    AppDatabase.getInstance(getApplicationContext())
+                                                            .transactionDao()
+                                                            .updateSyncStatus(transactionId, TransactionEntity.STATUS_SYNC_SUCCESS, System.currentTimeMillis());
+                                                });
+
                                                 tvTransferStatus.setText("Payment Beamed & Confirmed by Merchant Terminal!");
                                                 Toast.makeText(ScannerActivity.this, "Offline Payment Complete: ₹" + amount, Toast.LENGTH_LONG).show();
                                                 new Handler(Looper.getMainLooper()).postDelayed(() -> {

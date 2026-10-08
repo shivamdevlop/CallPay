@@ -141,7 +141,7 @@ public class BleTransferService extends Service {
 
         BluetoothGattCharacteristic paymentCharacteristic = new BluetoothGattCharacteristic(
                 CallPayBleManager.CHARACTERISTIC_UUID,
-                BluetoothGattCharacteristic.PROPERTY_WRITE | BluetoothGattCharacteristic.PROPERTY_READ,
+                BluetoothGattCharacteristic.PROPERTY_WRITE | BluetoothGattCharacteristic.PROPERTY_READ | BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE,
                 BluetoothGattCharacteristic.PERMISSION_WRITE | BluetoothGattCharacteristic.PERMISSION_READ
         );
 
@@ -219,7 +219,7 @@ public class BleTransferService extends Service {
             }
         }
 
-        private final StringBuilder mChunkBuffer = new StringBuilder();
+        private final java.util.Map<BluetoothDevice, StringBuilder> mDeviceBuffers = new java.util.concurrent.ConcurrentHashMap<>();
 
         @Override
         @SuppressLint("MissingPermission")
@@ -236,23 +236,26 @@ public class BleTransferService extends Service {
 
             if (CallPayBleManager.CHARACTERISTIC_UUID.equals(characteristic.getUuid())) {
                 String chunk = new String(value, StandardCharsets.UTF_8);
-                Log.d(TAG, "Received BLE chunk (" + value.length + " bytes)");
+                Log.d(TAG, "Received BLE chunk (" + value.length + " bytes) from " + device.getAddress());
 
                 if (responseNeeded) {
                     mGattServer.sendResponse(device, requestId, BluetoothGatt.GATT_SUCCESS, offset, value);
                 }
 
-                if (chunk.startsWith("{")) {
-                    mChunkBuffer.setLength(0);
-                }
-                mChunkBuffer.append(chunk);
+                StringBuilder buffer = mDeviceBuffers.computeIfAbsent(device, k -> new StringBuilder());
 
-                String candidateJson = mChunkBuffer.toString().trim();
+                if (chunk.startsWith("{")) {
+                    buffer.setLength(0);
+                }
+                buffer.append(chunk);
+
+                String candidateJson = buffer.toString().trim();
                 if (candidateJson.startsWith("{") && candidateJson.endsWith("}")) {
                     PaymentPayload payload = PaymentPayload.fromJson(candidateJson);
                     if (payload != null) {
                         Log.d(TAG, "Successfully reconstructed full payment payload from BLE chunks: " + payload.getTransactionId());
-                        mChunkBuffer.setLength(0);
+                        buffer.setLength(0);
+                        mDeviceBuffers.remove(device);
                         processIncomingPaymentToken(candidateJson);
                     }
                 }
@@ -297,7 +300,6 @@ public class BleTransferService extends Service {
                 payload.getCustomerName(),
                 0
         );
-        android.util.Log.d("TransactionDebug", "BleTransferService entity: ID=" + entity.getTransactionId() + ", Cust=" + entity.getCustomerName() + ", Merch=" + entity.getMerchantName());
 
         AppDatabase.databaseWriteExecutor.execute(() -> {
             AppDatabase.getInstance(getApplicationContext()).transactionDao().insert(entity);
