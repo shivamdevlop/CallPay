@@ -1,0 +1,6 @@
+{
+  "name": "CallPay",
+  "description": "Offline-first Android payment application using a Deferred Settlement architecture with cryptographic signing, BLE peer-to-peer transfer, Room Vault, and WorkManager sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Network & Internet -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Camera for QR Scanning -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera.autofocus"
+        android:required="false" />
+
+    <!-- Bluetooth Low Energy (BLE) Permissions for Android 12+ (API 31+) -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation"
+        tools:targetApi="s" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_ADVERTISE"
+        tools:targetApi="s" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_CONNECT"
+        tools:targetApi="s" />
+
+    <!-- Legacy Bluetooth Permissions for Android 11 and lower -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_ADMIN"
+        android:maxSdkVersion="30" />
+    <uses-permission
+        android:name="android.permission.ACCESS_FINE_LOCATION"
+        android:maxSdkVersion="30" />
+    <uses-permission
+        android:name="android.permission.ACCESS_COARSE_LOCATION"
+        android:maxSdkVersion="30" />
+
+    <uses-feature
+        android:name="android.hardware.bluetooth_le"
+        android:required="false" />
+
+    <!-- NFC Permissions -->
+    <uses-permission android:name="android.permission.NFC" />
+    <uses-feature
+        android:name="android.hardware.nfc"
+        android:required="false" />
+
+    <!-- Haptic & System -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+
+    <application
+        android:name=".CallPayApplication"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:usesCleartextTraffic="true"
+        android:theme="@style/Theme.CallPay">
+
+        <!-- Main Dashboard Activity -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:screenOrientation="portrait"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+
+        <!-- Phone Authentication Activity (Default Launcher) -->
+        <activity
+            android:name=".ui.auth.LoginActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.CallPay"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Welcome & Onboarding Guide Activity -->
+        <activity
+            android:name=".ui.AppGuideActivity"
+            android:exported="false"
+            android:label="Welcome to CallPay"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.CallPay"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+
+        <!-- Offline CameraX QR Scanner Activity -->
+        <activity
+            android:name=".scanner.ScannerActivity"
+            android:exported="false"
+            android:label="@string/scanner_title"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.CallPay"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+
+        <!-- Merchant POS Receiving Terminal Activity -->
+        <activity
+            android:name=".ui.MerchantTerminalActivity"
+            android:exported="false"
+            android:label="@string/merchant_terminal_title"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.CallPay"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+
+        <!-- Wallet Pre-funding & Razorpay Top-Up Activity -->
+        <activity
+            android:name=".ui.WalletTopUpActivity"
+            android:exported="false"
+            android:label="@string/wallet_topup_title"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.CallPay"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+
+        <!-- Cryptographic Token Vault Inspector Activity -->
+        <activity
+            android:name=".ui.TransactionVaultActivity"
+            android:exported="false"
+            android:label="@string/vault_title"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.CallPay"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+
+        <!-- Merchant Bank Account Setup Activity -->
+        <activity
+            android:name=".ui.merchant.MerchantBankSetupActivity"
+            android:exported="false"
+            android:label="Merchant Settlement Setup"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.CallPay"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+
+        <!-- Customer Wallet Withdrawal Activity -->
+        <activity
+            android:name=".ui.withdraw.CustomerWithdrawActivity"
+            android:exported="false"
+            android:label="Withdraw Wallet Funds"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.CallPay"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+
+        <!-- BLE Background Transfer / Receiver Service -->
+        <service
+            android:name=".ble.BleTransferService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+
+    </application>
+
+</manifest>

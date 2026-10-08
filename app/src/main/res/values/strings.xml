@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CallPay</string>
+    <string name="tagline">Offline-First Cryptographic Payments</string>
+    <string name="wallet_balance_label">Available Vault Balance</string>
+    <string name="offline_mode_badge">Offline Ready</string>
+    <string name="online_mode_badge">Online Sync Active</string>
+    <string name="scan_to_pay">Scan &amp; Pay Offline</string>
+    <string name="receive_ble">Receive via BLE</string>
+    <string name="top_up_wallet">Top Up Wallet</string>
+    <string name="vault_history">Transaction Vault</string>
+    <string name="force_sync">Sync Deferred Tokens</string>
+    <string name="customer_mode">Customer Mode</string>
+    <string name="merchant_mode">Merchant Portal</string>
+    <string name="sync_status_pending">Pending Settlement</string>
+    <string name="sync_status_success">Settled</string>
+    <string name="sync_status_failed">Failed</string>
+    <string name="recent_transactions">History</string>
+    <string name="no_transactions_yet">No offline transactions recorded in vault yet.</string>
+    <string name="scanner_title">Scan Merchant QR</string>
+    <string name="scanner_instructions">Point camera at the physical merchant QR code</string>
+    <string name="merchant_terminal_title">Merchant Portal</string>
+    <string name="broadcasting_ble">Broadcasting BLE GATT Service…</string>
+    <string name="listening_for_tokens">Listening for customer payment tokens…</string>
+    <string name="wallet_topup_title">Pre-Fund Local Wallet</string>
+    <string name="vault_title">Cryptographic Token Vault</string>
+</resources>
