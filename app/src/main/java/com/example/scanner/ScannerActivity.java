@@ -325,6 +325,23 @@ public class ScannerActivity extends AppCompatActivity implements QrCodeAnalyzer
         final int finalMerchantPort = merchantPort;
 
         btnConfirm.setOnClickListener(v -> {
+            // Check connectivity prerequisites
+            android.bluetooth.BluetoothAdapter btAdapter = android.bluetooth.BluetoothAdapter.getDefaultAdapter();
+            boolean isBtEnabled = btAdapter != null && btAdapter.isEnabled();
+            
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            android.net.NetworkInfo activeNetwork = cm.getActiveNetworkInfo();
+            boolean isInternetEnabled = activeNetwork != null && activeNetwork.isConnectedOrConnecting();
+
+            if (!isBtEnabled && !isInternetEnabled) {
+                new AlertDialog.Builder(this)
+                        .setTitle("Payment Required")
+                        .setMessage("Please turn on either Bluetooth or Internet to proceed with the payment.")
+                        .setPositiveButton("OK", null)
+                        .show();
+                return;
+            }
+
             String amountStr = etAmount.getText() != null ? etAmount.getText().toString().trim() : "";
             double amount = 0;
             try {

@@ -297,6 +297,7 @@ public class BleTransferService extends Service {
                 payload.getCustomerName(),
                 0
         );
+        android.util.Log.d("TransactionDebug", "BleTransferService entity: ID=" + entity.getTransactionId() + ", Cust=" + entity.getCustomerName() + ", Merch=" + entity.getMerchantName());
 
         AppDatabase.databaseWriteExecutor.execute(() -> {
             AppDatabase.getInstance(getApplicationContext()).transactionDao().insert(entity);

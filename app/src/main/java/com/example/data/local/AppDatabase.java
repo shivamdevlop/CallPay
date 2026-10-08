@@ -21,7 +21,7 @@ import java.util.concurrent.Executors;
  */
 @Database(
     entities = {TransactionEntity.class},
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 public abstract class AppDatabase extends RoomDatabase {
@@ -36,6 +36,19 @@ public abstract class AppDatabase extends RoomDatabase {
 
     public abstract TransactionDao transactionDao();
 
+    public static final Migration MIGRATION_2_3 = new Migration(2, 3) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            database.execSQL("ALTER TABLE transactions ADD COLUMN mode TEXT NOT NULL DEFAULT 'BLUETOOTH'");
+            database.execSQL("ALTER TABLE transactions ADD COLUMN state TEXT NOT NULL DEFAULT 'INITIATED'");
+            database.execSQL("ALTER TABLE transactions ADD COLUMN currency TEXT NOT NULL DEFAULT 'INR'");
+            database.execSQL("ALTER TABLE transactions ADD COLUMN updated_at INTEGER NOT NULL DEFAULT 0");
+            database.execSQL("ALTER TABLE transactions ADD COLUMN nonce TEXT");
+            database.execSQL("ALTER TABLE transactions ADD COLUMN device_id TEXT");
+            database.execSQL("CREATE INDEX IF NOT EXISTS index_transactions_mode ON transactions (mode)");
+        }
+    };
+
     public static AppDatabase getInstance(final Context context) {
         if (INSTANCE == null) {
             synchronized (AppDatabase.class) {
@@ -45,6 +58,7 @@ public abstract class AppDatabase extends RoomDatabase {
                             AppDatabase.class,
                             DATABASE_NAME
                     )
+                    .addMigrations(MIGRATION_2_3)
                     .fallbackToDestructiveMigration()
                     .addCallback(sRoomDatabaseCallback)
                     .build();

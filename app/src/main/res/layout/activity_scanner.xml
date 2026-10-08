@@ -17,7 +17,18 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Transparent Center QR Scanner Reticle with Cyan/Emerald Border -->
+    <!-- Dark Semi-Transparent Backdrop Overlay (60% black) -->
+    <View
+        android:id="@+id/viewDarkOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#99000000"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Central Viewfinder (Clear rounded rectangle cutout frame ~68% width) -->
     <View
         android:id="@+id/viewReticle"
         android:layout_width="260dp"
@@ -26,60 +37,173 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.45" />
 
-    <!-- Laser/Reticle Guide Line -->
+    <!-- 4 Bright Purple Corner Brackets (#7B3FE4, 4dp stroke, rounded caps) -->
     <View
-        android:id="@+id/viewLaserLine"
-        android:layout_width="230dp"
-        android:layout_height="2dp"
-        android:background="@color/primary"
+        android:id="@+id/viewPurpleCorners"
+        android:layout_width="260dp"
+        android:layout_height="260dp"
+        android:background="@drawable/bg_scanner_purple_corners"
         app:layout_constraintBottom_toBottomOf="@id/viewReticle"
         app:layout_constraintEnd_toEndOf="@id/viewReticle"
         app:layout_constraintStart_toStartOf="@id/viewReticle"
         app:layout_constraintTop_toTopOf="@id/viewReticle" />
 
-    <!-- Top Bar -->
-    <LinearLayout
+    <!-- Laser Scanner Sweep Line -->
+    <View
+        android:id="@+id/viewLaserLine"
+        android:layout_width="220dp"
+        android:layout_height="2.5dp"
+        android:background="#7B3FE4"
+        app:layout_constraintBottom_toBottomOf="@id/viewReticle"
+        app:layout_constraintEnd_toEndOf="@id/viewReticle"
+        app:layout_constraintStart_toStartOf="@id/viewReticle"
+        app:layout_constraintTop_toTopOf="@id/viewReticle" />
+
+    <!-- Top Bar: Back, Centered Title 'Scan any QR', Help icon '?' -->
+    <RelativeLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="#66000000"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="14dp"
+        android:layout_height="64dp"
+        android:paddingHorizontal="12dp"
         app:layout_constraintTop_toTopOf="parent">
 
         <ImageView
             android:id="@+id/btnBack"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Back"
-            android:padding="6dp"
+            android:contentDescription="Go Back"
+            android:padding="12dp"
             android:src="@drawable/ic_arrow_back"
             app:tint="@color/white" />
 
         <TextView
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_weight="1"
-            android:text="Scan QR"
+            android:layout_centerInParent="true"
+            android:text="Scan any QR"
             android:textColor="@color/white"
             android:textSize="18sp"
+            android:fontFamily="sans-serif-medium"
             android:textStyle="bold" />
 
         <ImageView
-            android:id="@+id/btnFlash"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:id="@+id/btnHelp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Flashlight"
-            android:padding="6dp"
-            android:src="@drawable/ic_flash_off"
+            android:contentDescription="Help and Support"
+            android:padding="12dp"
+            android:src="@drawable/ic_help_outline"
             app:tint="@color/white" />
+    </RelativeLayout>
+
+    <!-- Quick Actions Below Frame: Upload QR and Torch -->
+    <LinearLayout
+        android:id="@+id/layoutQuickActions"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        android:gravity="center"
+        android:orientation="horizontal"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/viewReticle">
+
+        <!-- Upload QR Button -->
+        <LinearLayout
+            android:id="@+id/btnUploadQr"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="32dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageView
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:background="@drawable/bg_hud_circle_button"
+                android:contentDescription="Upload QR code from gallery"
+                android:padding="14dp"
+                android:src="@drawable/ic_gallery_upload"
+                app:tint="@color/white" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Upload QR"
+                android:textColor="@color/white"
+                android:textSize="12sp"
+                android:fontFamily="sans-serif-medium" />
+        </LinearLayout>
+
+        <!-- Torch Button -->
+        <LinearLayout
+            android:id="@+id/layoutTorch"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="32dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/btnFlash"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:background="@drawable/bg_hud_circle_button"
+                android:contentDescription="Toggle Torch Flashlight"
+                android:padding="14dp"
+                android:src="@drawable/ic_flash_off"
+                app:tint="@color/white" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Torch"
+                android:textColor="@color/white"
+                android:textSize="12sp"
+                android:fontFamily="sans-serif-medium" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Bottom: Official BHIM | UPI Placeholder (Anchored bottom-center) -->
+    <LinearLayout
+        android:id="@+id/layoutUpiBrandFooter"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="28dp"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="8dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <!-- Asset placeholder as mandated by Section 6: Official asset not supplied in repo -->
+        <TextView
+            android:id="@+id/tvUpiPlaceholder"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:letterSpacing="0.08"
+            android:text="BHIM  |  UPI"
+            android:textColor="#CCFFFFFF"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            tools:ignore="HardcodedText" />
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

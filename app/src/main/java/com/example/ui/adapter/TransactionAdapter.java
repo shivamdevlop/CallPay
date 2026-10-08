@@ -61,47 +61,77 @@ public class TransactionAdapter extends RecyclerView.Adapter<TransactionAdapter.
         String myMerchantId = wm.getMerchantId();
         String myCustomerId = wm.getCustomerId();
 
-        boolean isReceivedByMeAsMerchant = myMerchantId.equals(entity.getMerchantId()) && !myCustomerId.equals(entity.getCustomerId());
+        boolean isPayer = (myCustomerId != null && myCustomerId.equals(entity.getCustomerId()));
+        boolean isPayee = (myMerchantId != null && myMerchantId.equals(entity.getMerchantId()));
 
-        if (isReceivedByMeAsMerchant) {
+        if (isPayee && !isPayer) {
             String custName = entity.getCustomerName();
-            if (custName == null || custName.trim().isEmpty() || "CallPay User".equals(custName)) {
+            if (custName == null || custName.trim().isEmpty() || "CallPay User".equalsIgnoreCase(custName)) {
                 custName = entity.getCustomerId();
             }
             holder.tvMerchantName.setText("From: " + custName);
         } else {
             String mName = entity.getMerchantName();
-            if (mName == null || mName.trim().isEmpty() || "Central Cyber Cafe".equals(mName)) {
+            if (mName == null || mName.trim().isEmpty() || "CallPay Store".equalsIgnoreCase(mName) || "Central Cyber Cafe".equalsIgnoreCase(mName)) {
                 mName = entity.getMerchantId();
             }
             holder.tvMerchantName.setText("To: " + mName);
         }
         holder.tvTxId.setText(entity.getTransactionId());
-        holder.tvTimestamp.setText(mDateFormat.format(new Date(entity.getTimestamp())) + " • RSA-2048");
+
+        String modeTag = TransactionEntity.MODE_ONLINE.equalsIgnoreCase(entity.getMode()) ? "ONLINE" : "BLUETOOTH";
+        holder.tvTimestamp.setText(mDateFormat.format(new Date(entity.getTimestamp())) + " • " + modeTag);
         holder.tvTxAmount.setText(String.format(Locale.US, "₹%.2f", entity.getAmount()));
 
         String status = entity.getSyncStatus();
-        if (TransactionEntity.STATUS_SYNC_SUCCESS.equals(status)) {
-            holder.chipStatus.setText("SETTLED");
-            holder.chipStatus.setBackgroundResource(R.drawable.bg_status_success);
-            holder.chipStatus.setTextColor(ContextCompat.getColor(context, R.color.status_success_text));
-            holder.ivTxIcon.setImageResource(R.drawable.ic_check_circle);
-            holder.ivTxIcon.setBackgroundResource(R.drawable.bg_status_success);
-            holder.ivTxIcon.setColorFilter(ContextCompat.getColor(context, R.color.status_success_text));
-        } else if (TransactionEntity.STATUS_SYNC_FAILED.equals(status)) {
-            holder.chipStatus.setText("FAILED");
-            holder.chipStatus.setBackgroundResource(R.drawable.bg_status_failed);
-            holder.chipStatus.setTextColor(ContextCompat.getColor(context, R.color.status_failed_text));
-            holder.ivTxIcon.setImageResource(R.drawable.ic_pending);
-            holder.ivTxIcon.setBackgroundResource(R.drawable.bg_status_failed);
-            holder.ivTxIcon.setColorFilter(ContextCompat.getColor(context, R.color.status_failed_text));
+        String state = entity.getState();
+        if (TransactionEntity.MODE_ONLINE.equalsIgnoreCase(entity.getMode())) {
+            if (TransactionEntity.STATE_SETTLED.equals(state) || TransactionEntity.STATUS_SYNC_SUCCESS.equals(status)) {
+                holder.chipStatus.setText("SETTLED");
+                holder.chipStatus.setBackgroundResource(R.drawable.bg_status_success);
+                holder.chipStatus.setTextColor(ContextCompat.getColor(context, R.color.status_success_text));
+                holder.ivTxIcon.setImageResource(R.drawable.ic_check_circle);
+                holder.ivTxIcon.setBackgroundResource(R.drawable.bg_status_success);
+                holder.ivTxIcon.setColorFilter(ContextCompat.getColor(context, R.color.status_success_text));
+            } else if (TransactionEntity.STATE_FAILED.equals(state) || TransactionEntity.STATE_REVERSED.equals(state)) {
+                holder.chipStatus.setText("REVERSED");
+                holder.chipStatus.setBackgroundResource(R.drawable.bg_status_failed);
+                holder.chipStatus.setTextColor(ContextCompat.getColor(context, R.color.status_failed_text));
+                holder.ivTxIcon.setImageResource(R.drawable.ic_pending);
+                holder.ivTxIcon.setBackgroundResource(R.drawable.bg_status_failed);
+                holder.ivTxIcon.setColorFilter(ContextCompat.getColor(context, R.color.status_failed_text));
+            } else {
+                holder.chipStatus.setText("PROCESSING");
+                holder.chipStatus.setBackgroundResource(R.drawable.bg_status_pending);
+                holder.chipStatus.setTextColor(ContextCompat.getColor(context, R.color.status_pending_text));
+                holder.ivTxIcon.setImageResource(R.drawable.ic_sync);
+                holder.ivTxIcon.setBackgroundResource(R.drawable.bg_status_pending);
+                holder.ivTxIcon.setColorFilter(ContextCompat.getColor(context, R.color.status_pending_text));
+            }
         } else {
-            holder.chipStatus.setText("PENDING SYNC");
-            holder.chipStatus.setBackgroundResource(R.drawable.bg_status_pending);
-            holder.chipStatus.setTextColor(ContextCompat.getColor(context, R.color.status_pending_text));
-            holder.ivTxIcon.setImageResource(R.drawable.ic_sync);
-            holder.ivTxIcon.setBackgroundResource(R.drawable.bg_status_pending);
-            holder.ivTxIcon.setColorFilter(ContextCompat.getColor(context, R.color.status_pending_text));
+            // Bluetooth Mode (Section 3.6: Pending / Synced / Failed)
+            if (TransactionEntity.STATUS_SYNC_SUCCESS.equals(status) || TransactionEntity.STATE_SETTLED.equals(state)) {
+                holder.chipStatus.setText("SYNCED");
+                holder.chipStatus.setBackgroundResource(R.drawable.bg_status_success);
+                holder.chipStatus.setTextColor(ContextCompat.getColor(context, R.color.status_success_text));
+                holder.ivTxIcon.setImageResource(R.drawable.ic_check_circle);
+                holder.ivTxIcon.setBackgroundResource(R.drawable.bg_status_success);
+                holder.ivTxIcon.setColorFilter(ContextCompat.getColor(context, R.color.status_success_text));
+            } else if (TransactionEntity.STATUS_SYNC_FAILED.equals(status) || TransactionEntity.STATE_FAILED.equals(state)) {
+                holder.chipStatus.setText("FAILED");
+                holder.chipStatus.setBackgroundResource(R.drawable.bg_status_failed);
+                holder.chipStatus.setTextColor(ContextCompat.getColor(context, R.color.status_failed_text));
+                holder.ivTxIcon.setImageResource(R.drawable.ic_pending);
+                holder.ivTxIcon.setBackgroundResource(R.drawable.bg_status_failed);
+                holder.ivTxIcon.setColorFilter(ContextCompat.getColor(context, R.color.status_failed_text));
+            } else {
+                holder.chipStatus.setText("PENDING");
+                holder.chipStatus.setBackgroundResource(R.drawable.bg_status_pending);
+                holder.chipStatus.setTextColor(ContextCompat.getColor(context, R.color.status_pending_text));
+                holder.ivTxIcon.setImageResource(R.drawable.ic_sync);
+                holder.ivTxIcon.setBackgroundResource(R.drawable.bg_status_pending);
+                holder.ivTxIcon.setColorFilter(ContextCompat.getColor(context, R.color.status_pending_text));
+            }
         }
 
         holder.itemView.setOnClickListener(v -> {

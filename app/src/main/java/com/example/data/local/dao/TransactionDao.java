@@ -65,6 +65,24 @@ public interface TransactionDao {
     @Query("SELECT SUM(amount) FROM transactions WHERE sync_status = 'SYNC_PENDING'")
     Double getTotalPendingAmount();
 
+    @Query("SELECT * FROM transactions WHERE mode = :mode ORDER BY timestamp DESC")
+    @NonNull
+    LiveData<List<TransactionEntity>> getTransactionsByModeLive(String mode);
+
+    @Query("SELECT * FROM transactions WHERE mode = :mode ORDER BY timestamp DESC")
+    @NonNull
+    List<TransactionEntity> getTransactionsByModeSync(String mode);
+
+    @Query("SELECT * FROM transactions WHERE mode = :mode AND sync_status = :status ORDER BY timestamp DESC")
+    @NonNull
+    LiveData<List<TransactionEntity>> getTransactionsByModeAndStatusLive(String mode, String status);
+
+    @Query("UPDATE transactions SET state = :state, updated_at = :updatedAt WHERE transaction_id = :txId")
+    int updateState(String txId, String state, long updatedAt);
+
+    @Query("UPDATE transactions SET sync_status = :status, state = :state, synced_at = :syncedAt, updated_at = :syncedAt WHERE transaction_id = :txId")
+    int updateSyncAndState(String txId, String status, String state, Long syncedAt);
+
     @Query("DELETE FROM transactions")
     void deleteAll();
 }

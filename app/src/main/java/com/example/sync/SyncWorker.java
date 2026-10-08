@@ -161,7 +161,12 @@ public class SyncWorker extends Worker {
                     docData.put("merchant_id", entity.getMerchantId());
                     docData.put("merchant_name", entity.getMerchantName());
                     docData.put("customer_id", entity.getCustomerId());
-                    docData.put("customer_name", entity.getCustomerName() != null ? entity.getCustomerName() : wm.getCustomerName());
+                    // FIXED: Use customer name from entity if available, fallback to entity's customerId
+                    String custName = entity.getCustomerName();
+                    if (custName == null || custName.trim().isEmpty()) {
+                        custName = entity.getCustomerId();
+                    }
+                    docData.put("customer_name", custName);
                     docData.put("amount", entity.getAmount());
                     docData.put("timestamp", entity.getTimestamp());
                     docData.put("signature", entity.getSignature());
@@ -171,12 +176,10 @@ public class SyncWorker extends Worker {
                     docData.put("sync_source", "ANDROID_WORK_MANAGER");
                     docData.put("status", "PENDING_MERCHANT_SETTLEMENT");
 
-                    try {
-                        DocumentReference docRef = firestore.collection(COLLECTION_PENDING_TX).document(entity.getTransactionId());
-                        docRef.set(docData, SetOptions.merge());
-                    } catch (Exception firestoreEx) {
-                        Log.w(TAG, "Firestore customer payment set queued in offline cache", firestoreEx);
-                    }
+                    // Properly await to ensure actual network operation
+                    Tasks.await(firestore.collection(COLLECTION_PENDING_TX)
+                            .document(entity.getTransactionId())
+                            .set(docData, SetOptions.merge()), 10, TimeUnit.SECONDS);
 
                     long syncedTime = System.currentTimeMillis();
                     dao.updateSyncStatus(entity.getTransactionId(), TransactionEntity.STATUS_SYNC_SUCCESS, syncedTime);

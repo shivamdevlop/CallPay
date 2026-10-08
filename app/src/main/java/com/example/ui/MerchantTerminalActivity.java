@@ -357,7 +357,9 @@ public class MerchantTerminalActivity extends AppCompatActivity {
 
                 double unsettledOfflineTokens = 0;
                 for (TransactionEntity entity : transactions) {
-                    if (merchantId.equals(entity.getMerchantId()) && !myCustomerId.equals(entity.getCustomerId())) {
+                    // FIXED: Allow receiving if this device is the merchant, regardless of who the customer is.
+                    // Previously excluded if customerId matched myCustomerId, causing issues when merchant acted as customer.
+                    if (merchantId.equals(entity.getMerchantId())) {
                         merchantTxList.add(entity);
                         if (TransactionEntity.STATUS_SYNC_PENDING.equals(entity.getSyncStatus())) {
                             unsettledOfflineTokens += entity.getAmount();

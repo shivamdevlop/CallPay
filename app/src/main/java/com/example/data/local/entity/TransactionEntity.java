@@ -18,7 +18,8 @@ import androidx.room.PrimaryKey;
         @Index(value = {"merchant_id"}),
         @Index(value = {"customer_id"}),
         @Index(value = {"sync_status"}),
-        @Index(value = {"timestamp"})
+        @Index(value = {"timestamp"}),
+        @Index(value = {"mode"})
     }
 )
 public class TransactionEntity {
@@ -26,6 +27,17 @@ public class TransactionEntity {
     public static final String STATUS_SYNC_PENDING = "SYNC_PENDING";
     public static final String STATUS_SYNC_SUCCESS = "SYNC_SUCCESS";
     public static final String STATUS_SYNC_FAILED = "SYNC_FAILED";
+
+    public static final String MODE_ONLINE = "ONLINE";
+    public static final String MODE_BLUETOOTH = "BLUETOOTH";
+
+    public static final String STATE_INITIATED = "INITIATED";
+    public static final String STATE_HELD = "HELD";
+    public static final String STATE_DELIVERED = "DELIVERED";
+    public static final String STATE_CREDITED = "CREDITED";
+    public static final String STATE_SETTLED = "SETTLED";
+    public static final String STATE_FAILED = "FAILED";
+    public static final String STATE_REVERSED = "REVERSED";
 
     @PrimaryKey
     @NonNull
@@ -81,6 +93,29 @@ public class TransactionEntity {
     @ColumnInfo(name = "retry_count")
     private int retryCount;
 
+    @NonNull
+    @ColumnInfo(name = "mode", defaultValue = "BLUETOOTH")
+    private String mode;
+
+    @NonNull
+    @ColumnInfo(name = "state", defaultValue = "INITIATED")
+    private String state;
+
+    @NonNull
+    @ColumnInfo(name = "currency", defaultValue = "INR")
+    private String currency;
+
+    @ColumnInfo(name = "updated_at", defaultValue = "0")
+    private long updatedAt;
+
+    @Nullable
+    @ColumnInfo(name = "nonce")
+    private String nonce;
+
+    @Nullable
+    @ColumnInfo(name = "device_id")
+    private String deviceId;
+
     public TransactionEntity(
             @NonNull String transactionId,
             @NonNull String merchantId,
@@ -95,7 +130,13 @@ public class TransactionEntity {
             @Nullable Long syncedAt,
             @Nullable String merchantName,
             @Nullable String customerName,
-            int retryCount
+            int retryCount,
+            @NonNull String mode,
+            @NonNull String state,
+            @NonNull String currency,
+            long updatedAt,
+            @Nullable String nonce,
+            @Nullable String deviceId
     ) {
         this.transactionId = transactionId;
         this.merchantId = merchantId;
@@ -111,6 +152,12 @@ public class TransactionEntity {
         this.merchantName = merchantName;
         this.customerName = customerName;
         this.retryCount = retryCount;
+        this.mode = mode != null ? mode : MODE_BLUETOOTH;
+        this.state = state != null ? state : STATE_INITIATED;
+        this.currency = currency != null ? currency : "INR";
+        this.updatedAt = updatedAt > 0 ? updatedAt : createdAt;
+        this.nonce = nonce;
+        this.deviceId = deviceId;
     }
 
     @androidx.room.Ignore
@@ -127,9 +174,12 @@ public class TransactionEntity {
             long createdAt,
             @Nullable Long syncedAt,
             @Nullable String merchantName,
+            @Nullable String customerName,
             int retryCount
     ) {
-        this(transactionId, merchantId, customerId, amount, timestamp, signature, publicKey, syncStatus, payloadJson, createdAt, syncedAt, merchantName, null, retryCount);
+        this(transactionId, merchantId, customerId, amount, timestamp, signature, publicKey, syncStatus,
+                payloadJson, createdAt, syncedAt, merchantName, customerName, retryCount,
+                MODE_BLUETOOTH, STATUS_SYNC_SUCCESS.equals(syncStatus) ? STATE_SETTLED : STATE_INITIATED, "INR", createdAt, null, null);
     }
 
     @NonNull
@@ -252,5 +302,58 @@ public class TransactionEntity {
 
     public void setRetryCount(int retryCount) {
         this.retryCount = retryCount;
+    }
+
+    @NonNull
+    public String getMode() {
+        return mode != null ? mode : MODE_BLUETOOTH;
+    }
+
+    public void setMode(@NonNull String mode) {
+        this.mode = mode;
+    }
+
+    @NonNull
+    public String getState() {
+        return state != null ? state : STATE_INITIATED;
+    }
+
+    public void setState(@NonNull String state) {
+        this.state = state;
+    }
+
+    @NonNull
+    public String getCurrency() {
+        return currency != null ? currency : "INR";
+    }
+
+    public void setCurrency(@NonNull String currency) {
+        this.currency = currency;
+    }
+
+    public long getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(long updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    @Nullable
+    public String getNonce() {
+        return nonce;
+    }
+
+    public void setNonce(@Nullable String nonce) {
+        this.nonce = nonce;
+    }
+
+    @Nullable
+    public String getDeviceId() {
+        return deviceId;
+    }
+
+    public void setDeviceId(@Nullable String deviceId) {
+        this.deviceId = deviceId;
     }
 }

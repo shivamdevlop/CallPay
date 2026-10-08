@@ -93,7 +93,12 @@ public class SyncManager {
                                 docData.put("merchant_id", entity.getMerchantId());
                                 docData.put("merchant_name", entity.getMerchantName());
                                 docData.put("customer_id", entity.getCustomerId());
-                                docData.put("customer_name", entity.getCustomerName() != null ? entity.getCustomerName() : wm.getCustomerName());
+                                // FIXED: Use customer name from entity if available, fallback to entity's customerId or "Unknown"
+                                String custName = entity.getCustomerName();
+                                if (custName == null || custName.trim().isEmpty()) {
+                                    custName = entity.getCustomerId(); // Use ID as fallback
+                                }
+                                docData.put("customer_name", custName);
                                 docData.put("amount", entity.getAmount());
                                 docData.put("timestamp", entity.getTimestamp());
                                 docData.put("signature", entity.getSignature());

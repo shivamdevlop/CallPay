@@ -452,11 +452,17 @@ public class MainActivity extends AppCompatActivity {
                         mTvNetworkStatus.setText("Online");
                         mPillNetworkStatus.setBackgroundResource(R.drawable.bg_badge_online);
                         mDotNetworkStatus.setBackgroundResource(R.drawable.bg_status_success);
-
-                        long now = System.currentTimeMillis();
-                        if (now - mLastNetworkSyncTime > 5000) {
-                            mLastNetworkSyncTime = now;
-                            SyncManager.enqueueImmediateSync(MainActivity.this);
+                        
+                        // Check capabilities explicitly to confirm actual Internet access
+                        NetworkCapabilities caps = mConnectivityManager.getNetworkCapabilities(network);
+                        if (caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                                caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) {
+                            
+                            long now = System.currentTimeMillis();
+                            if (now - mLastNetworkSyncTime > 30000) { // Increased throttle to 30s
+                                mLastNetworkSyncTime = now;
+                                SyncManager.enqueueImmediateSync(MainActivity.this);
+                            }
                         }
                     });
                 }
